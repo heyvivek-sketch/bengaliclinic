@@ -208,15 +208,22 @@ html{scroll-behavior:smooth}
 #site-loader svg{width:58px;height:58px;filter:drop-shadow(0 0 14px rgba(43,181,174,.28))}
 @keyframes clinicPulse{50%{transform:scale(1.16) rotate(3deg)}}
 #scroll-progress{position:fixed;top:env(safe-area-inset-top,0px);left:0;width:0;height:3px;background:var(--teal);z-index:1000;transition:width .08s linear}
-#footer-appointment-pop{position:fixed;right:16px;bottom:16px;width:min(340px,calc(100% - 32px));z-index:90;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 20px 50px rgba(8,30,50,.24);opacity:0;transform:translate3d(0,32px,0) scale(.98);visibility:hidden;pointer-events:none;transition:transform .48s cubic-bezier(.2,.7,.2,1),opacity .48s ease,visibility .48s}
+#footer-appointment-pop{position:fixed;right:16px;bottom:16px;width:min(460px,calc(100% - 32px));z-index:90;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:28px 26px 22px;box-shadow:0 20px 50px rgba(8,30,50,.24);opacity:0;transform:translate3d(0,32px,0) scale(.98);visibility:hidden;pointer-events:none;transition:transform .48s cubic-bezier(.2,.7,.2,1),opacity .48s ease,visibility .48s}
 #footer-appointment-pop.is-visible{opacity:1;transform:translate3d(0,0,0) scale(1);visibility:visible;pointer-events:auto}
-#footer-appointment-pop h3{margin:0 32px 12px 0}
-#footer-appointment-pop .pop-actions{display:grid;gap:8px}
-#footer-appointment-pop .pop-close{position:absolute;right:7px;top:7px;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:var(--mute);font-size:25px;cursor:pointer}
+#footer-appointment-pop h3{font-size:clamp(1.2rem,3.8vw,1.55rem);margin:0 34px 12px 0}
+#footer-appointment-pop .pop-description{color:var(--mute);font-size:1rem;line-height:1.65;margin:0 0 20px}
+#footer-appointment-pop .pop-actions{display:grid;gap:10px}
+#footer-appointment-pop .pop-actions .btn{width:100%;min-height:58px;font-size:1rem}
+#footer-appointment-pop .pop-close{position:absolute;right:10px;top:10px;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:var(--mute);font-size:28px;line-height:1;cursor:pointer}
 #footer-appointment-pop .pop-close:hover{background:var(--bg2)}
+#footer-appointment-pop .pop-later{display:inline-block;margin-top:18px;padding:6px 10px;border:0;background:transparent;color:var(--mute);font:600 .95rem Manrope,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#footer-appointment-pop .pop-later:hover{color:var(--teal)}
 #rv{overscroll-behavior-x:contain}
 @media(max-width:860px){
- #footer-appointment-pop{right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100% - 24px))}
+ #footer-appointment-pop{right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:460px;padding:24px 22px 18px;border-radius:20px}
+ #footer-appointment-pop .pop-description{font-size:.98rem;margin-bottom:18px}
+ #footer-appointment-pop .pop-actions .btn{min-height:56px}
+ #footer-appointment-pop .pop-later{margin-top:14px}
  #rv{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 16px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y}
  #rv::-webkit-scrollbar{display:none}
  #rv>.card{flex:0 0 min(86%,330px);scroll-snap-align:start}
@@ -370,11 +377,13 @@ html{scroll-behavior:smooth}
 
 <aside id="footer-appointment-pop" role="dialog" aria-label="Appointment options" aria-hidden="true">
  <button class="pop-close" type="button" aria-label="Close appointment options">×</button>
- <h3>Book an Appointment</h3>
+ <h3>Book an Appointment Online</h3>
+ <p class="pop-description">Reserve your visit with Dr. DK Roy at Bengali Clinic.</p>
  <div class="pop-actions">
   <a class="btn b-wa" data-l="wa" target="_blank" rel="noopener">Chat on WhatsApp</a>
   <a class="btn b-out" data-l="call">Call Now</a>
  </div>
+ <button class="pop-later" type="button">Maybe Later</button>
 </aside>
 
 <noscript><p style="padding:1rem">Bengali Clinic, Vijay Nagar, Ghaziabad. Call 082858 37145.</p></noscript>
@@ -566,7 +575,9 @@ f.addEventListener("submit",e=>{
    try{sessionStorage.setItem("clinicFooterPopDismissed","1")}catch(_){}
   };
   const closeBtn=pop.querySelector(".pop-close");
+  const laterBtn=pop.querySelector(".pop-later");
   if(closeBtn)closeBtn.addEventListener("click",close);
+  if(laterBtn)laterBtn.addEventListener("click",close);
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&shown)close()});
   if("IntersectionObserver" in window&&!dismissed){
    const footerObserver=new IntersectionObserver(entries=>{
