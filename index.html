@@ -200,10 +200,41 @@ html{scroll-behavior:smooth}
  .hero .badge,.hero h1,.hero .sub,.hero .acts,.hero .rate,.hero .loc{animation:none!important}
  .motion-item{transform:none!important;transition:none!important}
 }
+
+/* Motion effects adapted from the uploaded reference — no reference copy */
+#site-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--hero);opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#site-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#site-loader .loader-mark{width:66px;height:66px;display:grid;place-items:center;color:#fff;animation:clinicPulse 1.15s ease-in-out infinite}
+#site-loader svg{width:58px;height:58px;filter:drop-shadow(0 0 14px rgba(43,181,174,.28))}
+@keyframes clinicPulse{50%{transform:scale(1.16) rotate(3deg)}}
+#scroll-progress{position:fixed;top:env(safe-area-inset-top,0px);left:0;width:0;height:3px;background:var(--teal);z-index:1000;transition:width .08s linear}
+#footer-appointment-pop{position:fixed;right:16px;bottom:16px;width:min(340px,calc(100% - 32px));z-index:90;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 20px 50px rgba(8,30,50,.24);opacity:0;transform:translate3d(0,32px,0) scale(.98);visibility:hidden;pointer-events:none;transition:transform .48s cubic-bezier(.2,.7,.2,1),opacity .48s ease,visibility .48s}
+#footer-appointment-pop.is-visible{opacity:1;transform:translate3d(0,0,0) scale(1);visibility:visible;pointer-events:auto}
+#footer-appointment-pop h3{margin:0 32px 12px 0}
+#footer-appointment-pop .pop-actions{display:grid;gap:8px}
+#footer-appointment-pop .pop-close{position:absolute;right:7px;top:7px;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:var(--mute);font-size:25px;cursor:pointer}
+#footer-appointment-pop .pop-close:hover{background:var(--bg2)}
+#rv{overscroll-behavior-x:contain}
+@media(max-width:860px){
+ #footer-appointment-pop{right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100% - 24px))}
+ #rv{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 16px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y}
+ #rv::-webkit-scrollbar{display:none}
+ #rv>.card{flex:0 0 min(86%,330px);scroll-snap-align:start}
+}
+@media(prefers-reduced-motion:reduce){
+ #site-loader,#site-loader .loader-mark,#footer-appointment-pop{animation:none!important;transition:none!important}
+ #site-loader.is-hidden{display:none}
+ #footer-appointment-pop{transform:none}
+}
+
 </style>
 <script type="application/ld+json" id="ld"></script>
 </head>
 <body>
+
+<div id="site-loader" aria-hidden="true"><div class="loader-mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg></div></div>
+<div id="scroll-progress" aria-hidden="true"></div>
+
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top" id="hd">
@@ -336,6 +367,15 @@ html{scroll-behavior:smooth}
  <a class="w" data-l="wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wa"/></svg>WhatsApp</a>
  <a data-l="dir" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-pin"/></svg>Directions</a>
 </div>
+
+<aside id="footer-appointment-pop" role="dialog" aria-label="Appointment options" aria-hidden="true">
+ <button class="pop-close" type="button" aria-label="Close appointment options">×</button>
+ <h3>Book an Appointment</h3>
+ <div class="pop-actions">
+  <a class="btn b-wa" data-l="wa" target="_blank" rel="noopener">Chat on WhatsApp</a>
+  <a class="btn b-out" data-l="call">Call Now</a>
+ </div>
+</aside>
 
 <noscript><p style="padding:1rem">Bengali Clinic, Vijay Nagar, Ghaziabad. Call 082858 37145.</p></noscript>
 
@@ -492,6 +532,56 @@ f.addEventListener("submit",e=>{
  },{threshold:.08,rootMargin:"0px 0px -24px 0px"});
  items.forEach(el=>io.observe(el));
 })();
+
+/* Loader, scroll progress, swipe carousel and footer-triggered appointment motion */
+(()=>{
+ const loader=document.getElementById("site-loader");
+ const hideLoader=()=>{if(loader)loader.classList.add("is-hidden")};
+ if(document.readyState==="complete")setTimeout(hideLoader,450);
+ else window.addEventListener("load",()=>setTimeout(hideLoader,450),{once:true});
+ setTimeout(hideLoader,2800);
+
+ const progress=document.getElementById("scroll-progress");
+ let ticking=false;
+ const updateProgress=()=>{
+  if(!progress)return;
+  const max=document.documentElement.scrollHeight-window.innerHeight;
+  const ratio=max>0?Math.min(1,Math.max(0,window.scrollY/max)):0;
+  progress.style.width=(ratio*100)+"%";
+  ticking=false;
+ };
+ window.addEventListener("scroll",()=>{if(!ticking){requestAnimationFrame(updateProgress);ticking=true}},{passive:true});
+ window.addEventListener("resize",updateProgress,{passive:true});
+ updateProgress();
+
+ const pop=document.getElementById("footer-appointment-pop");
+ const footer=document.querySelector("footer");
+ if(pop&&footer){
+  let dismissed=false,shown=false;
+  try{dismissed=sessionStorage.getItem("clinicFooterPopDismissed")==="1"}catch(_){}
+  const close=()=>{
+   pop.classList.remove("is-visible");
+   pop.setAttribute("aria-hidden","true");
+   dismissed=true;
+   try{sessionStorage.setItem("clinicFooterPopDismissed","1")}catch(_){}
+  };
+  const closeBtn=pop.querySelector(".pop-close");
+  if(closeBtn)closeBtn.addEventListener("click",close);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&shown)close()});
+  if("IntersectionObserver" in window&&!dismissed){
+   const footerObserver=new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting)&&!shown&&!dismissed){
+     shown=true;
+     pop.classList.add("is-visible");
+     pop.setAttribute("aria-hidden","false");
+     footerObserver.disconnect();
+    }
+   },{threshold:0.08});
+   footerObserver.observe(footer);
+  }
+ }
+})();
+
 </script>
 </body>
 </html>
