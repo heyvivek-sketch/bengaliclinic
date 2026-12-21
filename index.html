@@ -442,44 +442,8 @@ $$("nav a").forEach(a=>a.onclick=()=>{nav.classList.remove("open");mb.setAttribu
 addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("open")){nav.classList.remove("open");mb.focus()}});
 /* reveal */
 try{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});$$(".rv-on").forEach(e=>io.observe(e))}catch(_){$$(".rv-on").forEach(e=>e.classList.add("in"))}
-/* Appointmen
-/* Gentle scroll motion. Opacity is deliberately never changed. */
-(()=>{
- const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- if(reduce)return;
- const selectors=[
-  "section:not(.hero) .eyebrow",
-  "section:not(.hero) h2",
-  "section:not(.hero) .lead",
-  "section:not(.hero) .card",
-  "section:not(.hero) .lab-card",
-  "section:not(.hero) .info",
-  "section:not(.hero) .map",
-  "section:not(.hero) .rsum",
-  "section:not(.hero) .ph",
-  "footer .fgrid>div"
- ].join(",");
- const items=[...document.querySelectorAll(selectors)];
- if(!("IntersectionObserver" in window))return;
- const groups=new Map();
- items.forEach(el=>{
-  const parent=el.parentElement;
-  const n=groups.get(parent)||0;
-  groups.set(parent,n+1);
-  el.classList.add("motion-item");
-  el.style.setProperty("--motion-delay",Math.min(n*65,260)+"ms");
- });
- const io=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{
-   if(entry.isIntersecting){
-    entry.target.classList.add("motion-in");
-    io.unobserve(entry.target);
-   }
-  });
- },{threshold:.08,rootMargin:"0px 0px -24px 0px"});
- items.forEach(el=>io.observe(el));
-})();
-t form: validate details, then open WhatsApp with a pre-filled message. */
+
+/* Appointment form: validate details, then open WhatsApp with a pre-filled message. */
 const f=$("#af"),fs=$("#fs"),sb=$("#sb");
 f.addEventListener("submit",e=>{
  e.preventDefault();fs.innerHTML="";
@@ -503,6 +467,31 @@ f.addEventListener("submit",e=>{
  sb.disabled=true;sb.textContent="Opening WhatsApp…";
  window.location.href=whatsappUrl;
 });
+
+/* Gentle scroll motion. Opacity is deliberately never changed. */
+(()=>{
+ const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduce||!("IntersectionObserver" in window))return;
+ const selectors=[
+  "section:not(.hero) .eyebrow","section:not(.hero) h2","section:not(.hero) .lead",
+  "section:not(.hero) .card","section:not(.hero) .lab-card","section:not(.hero) .info",
+  "section:not(.hero) .map","section:not(.hero) .rsum","footer .fgrid>div"
+ ].join(",");
+ const items=[...document.querySelectorAll(selectors)];
+ const groups=new Map();
+ items.forEach(el=>{
+  const parent=el.parentElement,n=groups.get(parent)||0;
+  groups.set(parent,n+1);
+  el.classList.add("motion-item");
+  el.style.setProperty("--motion-delay",Math.min(n*65,260)+"ms");
+ });
+ const io=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(entry.isIntersecting){entry.target.classList.add("motion-in");io.unobserve(entry.target)}
+  });
+ },{threshold:.08,rootMargin:"0px 0px -24px 0px"});
+ items.forEach(el=>io.observe(el));
+})();
 </script>
 </body>
 </html>
