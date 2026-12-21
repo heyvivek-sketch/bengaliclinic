@@ -234,6 +234,10 @@ html{scroll-behavior:smooth}
  #footer-appointment-pop{transform:none}
 }
 
+
+/* Live Google review attribution and author identity */
+.review-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px}
+#rv .who a{color:var(--navy);text-decoration:underline;text-underline-offset:2px}
 </style>
 <script type="application/ld+json" id="ld"></script>
 </head>
@@ -443,13 +447,7 @@ const CONFIG={
   ["Strong Patient Reviews","{rating} Google rating with {reviews} reviews."],
   ["Convenient Timing","Clinic listed as open until 10 PM."],
   ["Patient-Friendly Approach","Clear, respectful communication in a local setting."]],
- reviews_list:[
-  {label:"Google review · a month ago",text:"Doctor sahab to maine bahut dekhe Apne jivan mein .ayse dr mane kavi nahi dakha.very very good 👍 doctor",who:"Pushpendra Kumar, Local Guide"},
-  {label:"Google review · a month ago",text:"Really the best 😊 doctor of my location.thanks doctor 🏥 take care ....",who:"Google reviewer"},
-  {label:"Google review · 2 months ago",text:"Doctor sahab bahut achhe se samjhate hai Mareej ko pariwar ki tarah advice dete hai Best doctor 💊 of bangali top 🤙🤙👍👍",who:"Vipin Firozabadi"},
-  {label:"Google review · 2 months ago",text:"Very kind doctor 🏥 medicle treatment are also good 👍 Thanks 🙏 doctor",who:"Google reviewer"},
-  {label:"Google review · 3 months ago",text:"Very good 👍 doctor.just wow 😮.thanks 🙏 doctor",who:"Ruchi Pal"},
-  {label:"Google review · 5 months ago",text:"Doctor dk roy ji yahape bahut acha elaj karte hai kaisi bhi promol ho har marj ka yaha pe elaj hai",who:"Vivek Kamal"}]
+
 };
 /* ===== end config ===== */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -473,7 +471,7 @@ const SB=n=>CONFIG.serviceBlurb.replace("{x}",n.toLowerCase());
 $("#ft").innerHTML=CONFIG.featured.map(([i,t,d])=>`<article class="card big rv-on">${ico(i)}<h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join("");
 $("#sv").innerHTML=CONFIG.serviceGroups.length?CONFIG.serviceGroups.map(g=>`<div class="cat rv-on"><h3>${ico(g.icon)}${esc(g.title)}<span>${g.items.length} services</span></h3><div class="cards sm">${g.items.map(n=>`<article class="card s">${ico(g.icon)}<div><h4>${esc(n)}</h4><p>${esc(SB(n))}</p></div></article>`).join("")}</div></div>`).join(""):'<p class="lead">Services will be listed soon. Please call the clinic for details.</p>';
 $("#wy").innerHTML=CONFIG.why.map(([t,d])=>`<article class="card rv-on">${ico("ok")}<h3>${esc(t)}</h3><p>${esc(d.replace("{rating}",CONFIG.rating).replace("{reviews}",CONFIG.reviews))}</p></article>`).join("");
-$("#rv").innerHTML=CONFIG.reviews_list.length?CONFIG.reviews_list.map(r=>`<figure class="card rv rv-on" style="margin:0"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><p class="fine" style="margin:.4rem 0">${esc(r.label)}</p><blockquote class="q" style="margin:0">${esc(r.text)}</blockquote><figcaption class="who">${esc(r.who)}</figcaption></figure>`).join(""):'<p class="lead">Reviews are available on Google Maps.</p>';
+$("#rv").innerHTML='<p class="lead" aria-live="polite">Loading Google reviews…</p>';
 if(CONFIG.aboutImage){$("#aboutImg").outerHTML=`<img class="ph rv-on" style="object-fit:cover;object-position:center;border:0;aspect-ratio:1/1;width:100%;height:auto" loading="lazy" width="900" height="900" src="${CONFIG.aboutImage}" alt="Bengali Clinic reception and waiting area, Vijay Nagar, Ghaziabad">`}
 if(/^https:\/\/www\.google\.com\/maps\/embed/.test(CONFIG.mapEmbed)){$("#map").innerHTML=`<iframe loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="Map showing Bengali Clinic in Vijay Nagar, Ghaziabad" src="${CONFIG.mapEmbed}"></iframe>`;$("#map").style.padding=0}
 /* structured data: only known facts */
@@ -590,6 +588,86 @@ f.addEventListener("submit",e=>{
    },{threshold:0.08});
    footerObserver.observe(footer);
   }
+ }
+})();
+
+
+/* Load current Google Maps reviews from our server-side Places API endpoint. */
+(async()=>{
+ const container=$("#rv");
+ if(!container)return;
+ const mapsAttribution=document.createElement("p");
+ mapsAttribution.className="fine";
+ mapsAttribution.style.cssText="margin-top:12px;font-size:13px;color:#5e5e5e";
+ const mapsLink=document.createElement("a");
+ mapsLink.href=CONFIG.mapsLink;
+ mapsLink.target="_blank";
+ mapsLink.rel="noopener";
+ mapsLink.textContent="Google Maps";
+ mapsLink.setAttribute("translate","no");
+ mapsAttribution.append("Reviews from ",mapsLink);
+ const make=(tag,className,text)=>{
+  const el=document.createElement(tag);
+  if(className)el.className=className;
+  if(text!==undefined)el.textContent=text;
+  return el;
+ };
+ try{
+  const response=await fetch("/api/reviews",{headers:{Accept:"application/json"},cache:"no-store"});
+  if(!response.ok)throw new Error("Google reviews service unavailable");
+  const data=await response.json();
+  if(data.rating!==null&&data.rating!==undefined){
+   $$('[data-b="rating"]').forEach(el=>el.textContent=Number(data.rating).toFixed(1));
+   const trust=$("#tg");
+   if(trust&&trust.children[0])trust.children[0].querySelector("strong").textContent=Number(data.rating).toFixed(1)+" ★";
+  }
+  if(data.userRatingCount!==null&&data.userRatingCount!==undefined){
+   const count=Number(data.userRatingCount);
+   $$('[data-b="reviews"]').forEach(el=>el.textContent=count.toLocaleString("en-IN"));
+   const trust=$("#tg");
+   if(trust&&trust.children[1])trust.children[1].querySelector("strong").textContent=count.toLocaleString("en-IN");
+  }
+  container.replaceChildren();
+  const reviews=Array.isArray(data.reviews)?data.reviews:[];
+  if(!reviews.length){
+   container.appendChild(make("p","lead","No public reviews are currently available."));
+  }else{
+   reviews.forEach(item=>{
+    const card=make("figure","card rv rv-on");
+    card.style.margin="0";
+    const stars=make("div","stars","★".repeat(Math.max(0,Math.min(5,Math.round(Number(item.rating)||0)))));
+    stars.setAttribute("aria-label",(Number(item.rating)||0)+" out of 5 stars");
+    const date=make("p","fine",item.relativePublishTimeDescription||"Google review");
+    date.style.margin=".4rem 0";
+    const quote=make("blockquote","q",item.text||"");
+    quote.style.margin="0";
+    const caption=make("figcaption","who");
+    const author=item.authorAttribution||{};
+    if(author.uri){
+     const link=make("a","",author.displayName||"Google reviewer");
+     link.href=author.uri;
+     link.target="_blank";
+     link.rel="noopener";
+     caption.appendChild(link);
+    }else caption.textContent=author.displayName||"Google reviewer";
+    card.append(stars,date,quote,caption);
+    if(author.photoUri){
+     const avatar=make("img","review-avatar");
+     avatar.src=author.photoUri;
+     avatar.alt="";
+     avatar.loading="lazy";
+     avatar.width=32;
+     avatar.height=32;
+     caption.prepend(avatar);
+    }
+    container.appendChild(card);
+   });
+  }
+  container.insertAdjacentElement("afterend",mapsAttribution);
+ }catch(error){
+  container.replaceChildren(make("p","lead","Live Google reviews are temporarily unavailable. Please view the clinic’s reviews on Google Maps."));
+  container.insertAdjacentElement("afterend",mapsAttribution);
+  console.error("Google reviews could not be loaded:",error);
  }
 })();
 
