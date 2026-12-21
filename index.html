@@ -208,8 +208,9 @@ html{scroll-behavior:smooth}
 #site-loader svg{width:58px;height:58px;filter:drop-shadow(0 0 14px rgba(43,181,174,.28))}
 @keyframes clinicPulse{50%{transform:scale(1.16) rotate(3deg)}}
 #scroll-progress{position:fixed;top:env(safe-area-inset-top,0px);left:0;width:0;height:3px;background:var(--teal);z-index:1000;transition:width .08s linear}
-#footer-appointment-pop{position:fixed;right:16px;bottom:16px;width:min(460px,calc(100% - 32px));z-index:90;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:28px 26px 22px;box-shadow:0 20px 50px rgba(8,30,50,.24);opacity:0;transform:translate3d(0,32px,0) scale(.98);visibility:hidden;pointer-events:none;transition:transform .48s cubic-bezier(.2,.7,.2,1),opacity .48s ease,visibility .48s}
-#footer-appointment-pop.is-visible{opacity:1;transform:translate3d(0,0,0) scale(1);visibility:visible;pointer-events:auto}
+#footer-appointment-pop{position:fixed;right:16px;bottom:20px;width:min(460px,calc(100% - 32px));z-index:90;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:28px 26px 22px;box-shadow:0 20px 50px rgba(8,30,50,.24);opacity:0;transform:translate3d(0,calc(100% + 32px),0);visibility:hidden;pointer-events:none;transition:transform .55s cubic-bezier(.22,.8,.25,1),opacity .45s ease,visibility 0s linear .55s;will-change:transform,opacity}
+#footer-appointment-pop.is-visible{opacity:1;transform:translate3d(0,0,0);visibility:visible;pointer-events:auto;transition:transform .55s cubic-bezier(.22,.8,.25,1),opacity .45s ease,visibility 0s}
+#footer-appointment-pop.is-hiding{opacity:0;transform:translate3d(0,calc(100% + 32px),0);pointer-events:none;visibility:visible;transition:transform .55s cubic-bezier(.22,.8,.25,1),opacity .45s ease,visibility 0s}
 #footer-appointment-pop h3{font-size:clamp(1.2rem,3.8vw,1.55rem);margin:0 34px 12px 0}
 #footer-appointment-pop .pop-description{color:var(--mute);font-size:1rem;line-height:1.65;margin:0 0 20px}
 #footer-appointment-pop .pop-actions{display:grid;gap:10px}
@@ -220,7 +221,7 @@ html{scroll-behavior:smooth}
 #footer-appointment-pop .pop-later:hover{color:var(--teal)}
 #rv{overscroll-behavior-x:contain}
 @media(max-width:860px){
- #footer-appointment-pop{right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:460px;padding:24px 22px 18px;border-radius:20px}
+ #footer-appointment-pop{right:12px;left:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:auto;max-width:460px;margin:0 auto;padding:24px 22px 18px;border-radius:20px}
  #footer-appointment-pop .pop-description{font-size:.98rem;margin-bottom:18px}
  #footer-appointment-pop .pop-actions .btn{min-height:56px}
  #footer-appointment-pop .pop-later{margin-top:14px}
@@ -543,7 +544,7 @@ f.addEventListener("submit",e=>{
  items.forEach(el=>io.observe(el));
 })();
 
-/* Loader, scroll progress, swipe carousel and footer-triggered appointment motion */
+/* Loader, scroll progress, swipe carousel and timed appointment popup motion */
 (()=>{
  const loader=document.getElementById("site-loader");
  const hideLoader=()=>{if(loader)loader.classList.add("is-hidden")};
@@ -565,31 +566,40 @@ f.addEventListener("submit",e=>{
  updateProgress();
 
  const pop=document.getElementById("footer-appointment-pop");
- const footer=document.querySelector("footer");
- if(pop&&footer){
-  let dismissed=false,shown=false;
-  try{dismissed=sessionStorage.getItem("clinicFooterPopDismissed")==="1"}catch(_){}
-  const close=()=>{
+ if(pop){
+  let autoCloseTimer=null,hideTimer=null,shown=false;
+  const hide=()=>{
+   if(!shown)return;
+   shown=false;
+   if(autoCloseTimer){clearTimeout(autoCloseTimer);autoCloseTimer=null}
    pop.classList.remove("is-visible");
+   pop.classList.add("is-hiding");
    pop.setAttribute("aria-hidden","true");
-   dismissed=true;
-   try{sessionStorage.setItem("clinicFooterPopDismissed","1")}catch(_){}
+   if(hideTimer)clearTimeout(hideTimer);
+   hideTimer=setTimeout(()=>{
+    pop.classList.remove("is-hiding");
+    hideTimer=null;
+   },600);
+  };
+  const show=()=>{
+   if(shown)return;
+   shown=true;
+   if(hideTimer){clearTimeout(hideTimer);hideTimer=null}
+   pop.classList.remove("is-hiding");
+   pop.setAttribute("aria-hidden","false");
+   requestAnimationFrame(()=>requestAnimationFrame(()=>pop.classList.add("is-visible")));
+   autoCloseTimer=setTimeout(hide,5000);
   };
   const closeBtn=pop.querySelector(".pop-close");
   const laterBtn=pop.querySelector(".pop-later");
-  if(closeBtn)closeBtn.addEventListener("click",close);
-  if(laterBtn)laterBtn.addEventListener("click",close);
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&shown)close()});
-  if("IntersectionObserver" in window&&!dismissed){
-   const footerObserver=new IntersectionObserver(entries=>{
-    if(entries.some(entry=>entry.isIntersecting)&&!shown&&!dismissed){
-     shown=true;
-     pop.classList.add("is-visible");
-     pop.setAttribute("aria-hidden","false");
-     footerObserver.disconnect();
-    }
-   },{threshold:0.08});
-   footerObserver.observe(footer);
+  if(closeBtn)closeBtn.addEventListener("click",hide);
+  if(laterBtn)laterBtn.addEventListener("click",hide);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&shown)hide()});
+  // Show on every fresh page load; no session/local storage suppression.
+  if(document.readyState==="loading"){
+   document.addEventListener("DOMContentLoaded",()=>setTimeout(show,2000),{once:true});
+  }else{
+   setTimeout(show,2000);
   }
  }
 })();
