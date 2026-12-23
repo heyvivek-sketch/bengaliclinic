@@ -25,12 +25,15 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--teal)}a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .wrap{width:min(920px,calc(100% - 36px));margin:auto}
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(8,30,50,.05)}
-.bar{height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:800;line-height:1.15}
-.mark{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:#c8281e;color:#fff;font-size:31px;line-height:1}
-.logo small{display:block;color:var(--mute);font-size:12px;font-weight:600}
-.home-link{font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(8,30,50,.06);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.bar{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.logo{display:flex;align-items:center;gap:11px;min-width:0;text-decoration:none;color:var(--navy);font-size:clamp(16px,2.5vw,19px);font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.logo-copy{display:block;white-space:nowrap}
+.mark{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:12px;background:#c8281e;color:#fff;font-size:32px;font-weight:700;line-height:1}
+.logo small{display:block;margin-top:3px;color:var(--mute);font-size:13px;font-weight:600;letter-spacing:0}
+.home-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:44px;font-size:14px;font-weight:800;text-decoration:none;color:var(--teal);border:1px solid var(--line);border-radius:12px;padding:10px 16px;transition:background .2s,border-color .2s,transform .2s}
+.home-link:hover{background:var(--bg2);border-color:var(--teal);transform:translateY(-1px)}
+.home-short{display:none}
 .hero{background:var(--navy);color:#fff;padding:54px 0 48px}
 .crumb{font-size:13px;color:#c8d9e6;margin-bottom:18px}.crumb a{color:#fff}
 .hero h1{font-size:clamp(32px,6vw,48px);line-height:1.15;letter-spacing:-.035em;max-width:18ch;margin:0;color:#fff}
@@ -49,9 +52,29 @@ article li{padding:3px 0}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:800}
 .call{background:var(--teal);color:#fff}.map{border:2px solid var(--navy);color:var(--navy)}
-footer{background:var(--navy);color:#d5e3ec;padding:28px 0;text-align:center;font-size:14px}
-footer a{color:#fff}
-@media(max-width:560px){.bar{height:64px}.hero{padding:40px 0}.home-link{font-size:13px;padding:8px 10px}main{padding:32px 0 48px}.contact{padding:18px}}
+footer{background:var(--navy);color:#d5e3ec;padding:28px 0 24px;font-size:14px}
+.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:22px}
+.footer-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.footer-mark{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:11px;background:#c8281e;color:#fff;font-size:28px;font-weight:700;line-height:1}
+.footer-brand strong,.footer-brand small{display:block}
+.footer-brand strong{color:#fff;font-size:14px;letter-spacing:.02em}
+.footer-brand small{margin-top:3px;color:#c3d3df;font-size:12px}
+.footer-meta{display:flex;align-items:center;justify-content:flex-end;gap:18px;text-align:right;color:#c3d3df}
+.footer-meta a{display:inline-flex;align-items:center;gap:7px;color:#fff;font-weight:800;text-decoration:none;white-space:nowrap}
+.footer-meta a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:560px){
+ .bar{min-height:68px;gap:8px}
+ .logo{gap:8px;font-size:15px}
+ .mark{flex-basis:42px;width:42px;height:42px;border-radius:11px;font-size:29px}
+ .logo small{font-size:12px}
+ .home-link{min-height:40px;font-size:13px;padding:8px 11px}
+ .home-long{display:none}.home-short{display:inline}
+ .hero{padding:40px 0}main{padding:32px 0 48px}.contact{padding:18px}
+ footer{padding:24px 0}
+ .footer-inner{flex-direction:column;align-items:flex-start;gap:17px}
+ .footer-meta{width:100%;justify-content:space-between;gap:10px;text-align:left;flex-wrap:wrap;font-size:12px}
+ .footer-meta a{font-size:13px}
+}
 @media(prefers-reduced-motion:no-preference){.hero h1,.hero p{animation:rise .6s ease both}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
 </style>
 <script type="application/ld+json">
@@ -72,8 +95,8 @@ footer a{color:#fff}
 <body>
 <header>
  <div class="wrap bar">
-  <a class="logo" href="/" aria-label="Bengali Clinic home"><span class="mark" aria-hidden="true">+</span><span>BENGALI CLINIC<small>Dr. DK Roy</small></span></a>
-  <a class="home-link" href="/">Visit Main Website</a>
+  <a class="logo" href="/" aria-label="Bengali Clinic home"><span class="mark" aria-hidden="true">+</span><span class="logo-copy">BENGALI CLINIC<small>Dr. DK Roy</small></span></a>
+  <a class="home-link" href="/"><span class="home-long">Visit Main Website</span><span class="home-short">Main Website</span></a>
  </div>
 </header>
 <section class="hero">
@@ -144,6 +167,11 @@ footer a{color:#fff}
   <p><a href="/">← Back to Bengali Clinic main website</a></p>
  </article>
 </main>
-<footer><div class="wrap">© 2026 Bengali Clinic. All rights reserved. · <a href="/">Main Website</a></div></footer>
+<footer>
+ <div class="wrap footer-inner">
+  <div class="footer-brand"><span class="footer-mark" aria-hidden="true">+</span><span><strong>BENGALI CLINIC</strong><small>Dr. DK Roy · Vijay Nagar, Ghaziabad</small></span></div>
+  <div class="footer-meta"><span>© 2026 Bengali Clinic. All rights reserved.</span><a href="/">Visit Main Website <span aria-hidden="true">→</span></a></div>
+ </div>
+</footer>
 </body>
 </html>
